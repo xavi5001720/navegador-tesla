@@ -25,9 +25,9 @@ curl -s -H "x-admin-user: xavi" -H "x-admin-pass: 5001720" "http://localhost:300
 echo "🛍️ Sincronizando ventas recientes de AliExpress..." >> "$LOG_FILE"
 /home/xavi/milena/bin/python3 /home/xavi/proyectos-antigravity/1-referidos/sync_ventas_aliexpress.py >> "$LOG_FILE" 2>&1 || true
 
-# 0.6. Verificar enlaces caídos y auto-promover enlaces de reserva (backup_links)
-echo "🔗 Verificando estado de enlaces y backup_links..." >> "$LOG_FILE"
-/home/xavi/milena/bin/python3 /home/xavi/proyectos-antigravity/1-referidos/verificar_y_unificar_links.py >> "$LOG_FILE" 2>&1 || true
+# 0.6. Desactivado: verificar_y_unificar_links marcaba erróneamente como caídos productos activos fuera del programa de afiliados
+# echo "🔗 Verificando estado de enlaces y backup_links..." >> "$LOG_FILE"
+# /home/xavi/milena/bin/python3 /home/xavi/proyectos-antigravity/1-referidos/verificar_y_unificar_links.py >> "$LOG_FILE" 2>&1 || true
 
 # 1. Copiar ficheros del inventario (JSON)
 echo "📂 Copiando inventario JSON..." >> "$LOG_FILE"

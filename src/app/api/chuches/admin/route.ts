@@ -1332,14 +1332,29 @@ export async function GET(req: NextRequest) {
       original_price: item.original_price || null,
       discount: item.discount || null,
       timestamp: item.timestamp || null,
+      fecha_venta: item.fecha_venta || null,
       bot_message_id: item.bot_message_id || null,
       link_status: item.link_status || 'active',
       backup_links: Array.isArray(item.backup_links) ? item.backup_links : [],
     };
   });
 
-  // Ordenar por recomendaciones descendente
-  allMapped.sort((a, b) => b.recommendations - a.recommendations);
+  // Ordenar productos: en la bandeja de "ventas_ali", ordenar siempre por fecha de venta más reciente primero;
+  // en el resto del catálogo, ordenar por recomendaciones descendente y luego fecha más reciente
+  allMapped.sort((a, b) => {
+    const isVentasInbox = topicId === 'ventas_ali' || (a.topicId === 'ventas_ali' && b.topicId === 'ventas_ali');
+    if (isVentasInbox) {
+      const dateA = a.fecha_venta || a.timestamp || '';
+      const dateB = b.fecha_venta || b.timestamp || '';
+      return dateB.localeCompare(dateA);
+    }
+    if (b.recommendations !== a.recommendations) {
+      return b.recommendations - a.recommendations;
+    }
+    const dateA = a.fecha_venta || a.timestamp || '';
+    const dateB = b.fecha_venta || b.timestamp || '';
+    return dateB.localeCompare(dateA);
+  });
 
   // Calcular contadores de categorías y versiones antes de filtrar por cat/ver/q
   const categoriasMap: Record<string, number> = {};

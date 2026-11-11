@@ -46,6 +46,7 @@ interface ProductoAdmin {
   original_price: string | null;
   discount: string | null;
   timestamp: string | null;
+  fecha_venta?: string | null;
   bot_message_id: number | null;
   link_status?: string;
   backup_links?: BackupLinkItem[];
@@ -815,6 +816,23 @@ export default function GestionChuchesPage() {
   );
 }
 
+function formatFriendlyDate(dateStr?: string | null): string {
+  if (!dateStr) return '';
+  try {
+    const normalized = dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T') + 'Z';
+    const d = new Date(normalized);
+    if (isNaN(d.getTime())) return dateStr.slice(0, 16);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    return `${day}/${month}/${year} ${hours}:${minutes}`;
+  } catch {
+    return dateStr.slice(0, 16);
+  }
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 //  TARJETA DE PRODUCTO CON CONTROLES DE ADMINISTRADOR E HILO DE COMENTARIOS
 // ═══════════════════════════════════════════════════════════════════════════
@@ -948,6 +966,14 @@ function AdminProductCard({
               🚗 Todas las versiones
             </span>
           ) : null}
+          {(p.fecha_venta || p.topicId === 'ventas_ali') && (
+            <span
+              className={styles.saleBadge}
+              title={`Fecha de venta registrada en AliExpress: ${p.fecha_venta || p.timestamp}`}
+            >
+              🛍️ Venta: {formatFriendlyDate(p.fecha_venta || p.timestamp)}
+            </span>
+          )}
           {p.backup_links && p.backup_links.length > 0 && (
             <span
               className={styles.catTag}
@@ -977,7 +1003,12 @@ function AdminProductCard({
 
         <div className={styles.metaRow}>
           <span>
-            ⭐ <strong>{p.recommendations}</strong> rec. ({p.votes} votos)
+            ⭐ <strong>{p.recommendations}</strong> {p.topicId === 'ventas_ali' ? 'ventas' : 'rec.'} ({p.votes} votos)
+            {(p.fecha_venta || p.topicId === 'ventas_ali') && (
+              <span style={{ marginLeft: '0.45rem', opacity: 0.85, fontSize: '0.74rem' }}>
+                · 📅 {formatFriendlyDate(p.fecha_venta || p.timestamp)}
+              </span>
+            )}
           </span>
           {p.sale_price && <span className={styles.priceNew}>{p.sale_price}</span>}
         </div>
@@ -1327,6 +1358,27 @@ function EditProductModal({
             ✕
           </button>
         </div>
+
+        {(product.fecha_venta || product.topicId === 'ventas_ali') && (
+          <div
+            style={{
+              fontSize: '0.78rem',
+              color: '#c084fc',
+              background: 'rgba(168, 85, 247, 0.12)',
+              border: '1px solid rgba(168, 85, 247, 0.28)',
+              borderRadius: '8px',
+              padding: '0.45rem 0.75rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+            }}
+          >
+            <span>🛍️</span>
+            <span>
+              <strong>Venta registrada en AliExpress:</strong> {formatFriendlyDate(product.fecha_venta || product.timestamp)}
+            </span>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
           {/* Ubicación: Marca y Modelo/Topic */}
@@ -1951,6 +2003,11 @@ function PublishProductModal({
                   {product.platform.toUpperCase()}
                 </span>
                 <span style={{ fontSize: '0.78rem', color: '#9ca3af' }}>ID: {product.id}</span>
+                {(product.fecha_venta || product.topicId === 'ventas_ali') && (
+                  <span style={{ fontSize: '0.75rem', color: '#c084fc', marginLeft: 'auto', fontWeight: 600 }}>
+                    🛍️ {formatFriendlyDate(product.fecha_venta || product.timestamp)}
+                  </span>
+                )}
               </div>
               <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#f3f4f6', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {title || 'Sin título'}

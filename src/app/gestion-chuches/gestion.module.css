@@ -605,6 +605,19 @@
   border-radius: 6px;
 }
 
+.saleBadge {
+  background: rgba(168, 85, 247, 0.16);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.38);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .cardTitle {
   font-size: 0.9rem;
   font-weight: 600;
