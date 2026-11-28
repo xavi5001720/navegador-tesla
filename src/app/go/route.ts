@@ -10,10 +10,22 @@ const ALLOWED_DOMAINS = [
   'amzn.to',
   'temu.com',
   'shein.com',
+  'teslaunch.net',
 ];
 
 export async function GET(request: NextRequest) {
-  const dest = request.nextUrl.searchParams.get('url');
+  // Tomamos todo lo que hay tras "url=" para no perder parámetros (&sca_ref=...)
+  // cuando el enlace llega sin codificar (ej. Teslaunch/Shopify).
+  const rawQuery = request.nextUrl.search.slice(1);
+  const urlIdx = rawQuery.indexOf('url=');
+  let dest: string | null = request.nextUrl.searchParams.get('url');
+  if (urlIdx !== -1) {
+    try {
+      dest = decodeURIComponent(rawQuery.slice(urlIdx + 4));
+    } catch {
+      dest = request.nextUrl.searchParams.get('url');
+    }
+  }
 
   // Validar que hay destino y está en la lista blanca
   if (!dest || !ALLOWED_DOMAINS.some((d) => dest.includes(d))) {
